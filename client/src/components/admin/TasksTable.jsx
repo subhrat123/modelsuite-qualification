@@ -1,4 +1,5 @@
 import { deleteTask } from '../../api/tasks';
+import { getDueStatus } from '../../utils/taskDueStatus';
 
 /* ── SVG Action Icons ── */
 const IconEdit = () => (
@@ -79,7 +80,9 @@ const TasksTable = ({ tasks, onEdit, onRefresh }) => {
           </tr>
         </thead>
         <tbody>
-          {tasks.map((task, i) => (
+          {tasks.map((task, i) => {
+            const dueStatus = getDueStatus(task.dueDate);
+            return (
             <tr key={task._id}
               className="table-row table-row-animate"
               style={{ animationDelay: `${i * 0.05}s` }}>
@@ -126,8 +129,24 @@ const TasksTable = ({ tasks, onEdit, onRefresh }) => {
               </td>
 
               {/* Due date */}
-              <td className="table-td" style={{ color: '#6B7280', whiteSpace: 'nowrap' }}>
-                {fmtDate(task.dueDate)}
+              <td className="table-td" style={{ whiteSpace: 'nowrap' }}>
+                <div className="flex items-center gap-2">
+                  <span style={{ color: '#6B7280' }}>
+                    {fmtDate(task.dueDate)}
+                  </span>
+
+                  {dueStatus && (
+                    <span
+                      className={`px-2 py-[2px] rounded-full text-[10px] font-semibold ${
+                        dueStatus.type === "overdue"
+                          ? "bg-red-500/10 text-red-500"
+                          : "bg-amber-500/10 text-amber-500"
+                      }`}
+                    >
+                      {dueStatus.label}
+                    </span>
+                  )}
+                </div>
               </td>
 
               {/* Created */}
@@ -153,7 +172,8 @@ const TasksTable = ({ tasks, onEdit, onRefresh }) => {
                 </div>
               </td>
             </tr>
-          ))}
+          );
+        })}
         </tbody>
       </table>
     </div>

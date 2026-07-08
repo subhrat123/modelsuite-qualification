@@ -1,14 +1,16 @@
 ﻿import { claimTask } from '../../api/talent';
+import { getDueStatus } from '../../utils/taskDueStatus';
 
 const STATUS_CLASS = {
-  Open:      'status-badge-Open',
-  Claimed:   'status-badge-Claimed',
+  Open: 'status-badge-Open',
+  Claimed: 'status-badge-Claimed',
   Submitted: 'status-badge-Submitted',
-  Approved:  'status-badge-Approved',
-  Rejected:  'status-badge-Rejected',
+  Approved: 'status-badge-Approved',
+  Rejected: 'status-badge-Rejected',
 };
 
 const TaskCard = ({ task, showClaimButton = false, onClaimed }) => {
+  const dueStatus = getDueStatus(task.dueDate);
 
   const handleClaim = async () => {
     try {
@@ -32,17 +34,30 @@ const TaskCard = ({ task, showClaimButton = false, onClaimed }) => {
         )}
       </div>
 
-      
+
       {task.description && (
         <p className="text-[13px] text-text-muted leading-relaxed">{task.description}</p>
       )}
 
       {/* Meta row */}
       <div className="flex items-center justify-between flex-wrap gap-2 mt-auto">
-        
-        <span className="text-[12px] text-text-faint">
-          {task.dueDate ? `Due: ${task.dueDate}` : 'No due date'}
-        </span>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[12px] text-text-faint">
+            {task.dueDate ? `Due: ${task.dueDate}` : 'No due date'}
+          </span>
+
+          {dueStatus && (
+            <span
+              className={`px-2 py-[2px] rounded-full text-[10px] font-semibold ${dueStatus.type === 'overdue'
+                  ? 'bg-red-500/10 text-red-500'
+                  : 'bg-amber-500/10 text-amber-500'
+                }`}
+            >
+              {dueStatus.label}
+            </span>
+          )}
+        </div>
         {task.createdBy?.name && (
           <span className="text-[12px] text-text-faint">By {task.createdBy.name}</span>
         )}

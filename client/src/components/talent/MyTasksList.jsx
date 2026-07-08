@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import SubmitTaskModal from './SubmitTaskModal';
+import { getDueStatus } from '../../utils/taskDueStatus';
 
 /* ── Status badge classes ── */
 const STATUS_CLASS = {
@@ -61,10 +62,12 @@ const MyTasksList = ({ tasks, onRefresh }) => {
   return (
     <>
       <div className="flex flex-col gap-2">
-        {tasks.map((task, i) => (
-          <div key={task._id}
-            className="task-card table-row-animate"
-            style={{ animationDelay: `${i * 0.06}s` }}>
+        {tasks.map((task, i) => {
+          const dueStatus = getDueStatus(task.dueDate);
+          return (
+            <div key={task._id}
+              className="task-card table-row-animate"
+              style={{ animationDelay: `${i * 0.06}s` }}>
 
             {/* Task info */}
             <div className="flex-1 min-w-0">
@@ -74,9 +77,20 @@ const MyTasksList = ({ tasks, onRefresh }) => {
               </p>
               {fmtDate(task.dueDate) && (
                 <p className="flex items-center gap-1.5 text-[11.5px]" style={{ color: '#4B5563' }}>
-                  <IconCalendar />
-                  Due {fmtDate(task.dueDate)}
-                </p>
+                    <IconCalendar />
+                    Due {fmtDate(task.dueDate)}
+
+                    {dueStatus && (
+                      <span
+                        className={`ml-2 px-2 py-[2px] rounded-full text-[10px] font-semibold ${dueStatus.type === 'overdue'
+                            ? 'bg-red-500/10 text-red-500'
+                            : 'bg-amber-500/10 text-amber-500'
+                          }`}
+                      >
+                        {dueStatus.label}
+                      </span>
+                    )}
+                  </p>
               )}
             </div>
 
@@ -121,7 +135,8 @@ const MyTasksList = ({ tasks, onRefresh }) => {
               )}
             </div>
           </div>
-        ))}
+        );
+      })}
       </div>
 
       {submitTarget && (
